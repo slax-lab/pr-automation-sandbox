@@ -1,0 +1,25 @@
+name: Probe check job
+run-name: "probe check job ${{ github.event.action }} #${{ github.event.pull_request.number }}"
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: probe-check-job-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    name: PR visual evidence
+    runs-on: ubuntu-latest
+    steps:
+      - name: Decide from the live body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          BODY=$(gh api "repos/$REPO/pulls/$PR" -q .body)
+          echo "PROBE_CHECK event=${{ github.event_name }}:${{ github.event.action }} sha=${{ github.sha }} head=${{ github.event.pull_request.head.sha }}"
+          if printf '%s' "$BODY" | grep -q 'PROBE-PASS'; then echo '### Probe: pass' >> "$GITHUB_STEP_SUMMARY"; else echo '### Not ready for review: probe marker missing' >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
