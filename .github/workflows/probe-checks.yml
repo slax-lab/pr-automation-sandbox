@@ -1,0 +1,21 @@
+name: Probe checks
+on:
+  workflow_dispatch:
+    inputs:
+      sha: { required: true }
+permissions:
+  checks: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in 1 2; do
+            gh api -X POST "repos/$REPO/check-runs" -f name='probe filter' -f head_sha="$SHA" -f status=completed -f conclusion=success -f external_id="pr:1:n$i" -q .id
+          done
+          echo "PROBE_CHECKS latest=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=probe%20filter" -q '[.check_runs[].external_id] | join(",")')"
+          echo "PROBE_CHECKS all=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=probe%20filter&filter=all" -q '[.check_runs[].external_id] | join(",")')"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.sha }}
