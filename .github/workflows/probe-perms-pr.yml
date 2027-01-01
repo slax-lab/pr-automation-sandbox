@@ -1,0 +1,128 @@
+name: Probe perms (pull_request)
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+jobs:
+  none:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fetch probe from the workflow commit
+        run: curl -sSfL "https://raw.githubusercontent.com/$REPO/$WORKFLOW_SHA/.github/probe/probe.mjs" -o probe.mjs
+        env:
+          REPO: ${{ github.repository }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+      - run: node probe.mjs none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.event.pull_request.head.sha || inputs.sha }}
+          EVENT: ${{ github.event_name }}
+  all-read:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      checks: read
+      statuses: read
+      actions: read
+    steps:
+      - name: Fetch probe from the workflow commit
+        run: curl -sSfL "https://raw.githubusercontent.com/$REPO/$WORKFLOW_SHA/.github/probe/probe.mjs" -o probe.mjs
+        env:
+          REPO: ${{ github.repository }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+      - run: node probe.mjs all-read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.event.pull_request.head.sha || inputs.sha }}
+          EVENT: ${{ github.event_name }}
+  pr-write:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Fetch probe from the workflow commit
+        run: curl -sSfL "https://raw.githubusercontent.com/$REPO/$WORKFLOW_SHA/.github/probe/probe.mjs" -o probe.mjs
+        env:
+          REPO: ${{ github.repository }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+      - run: node probe.mjs pr-write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.event.pull_request.head.sha || inputs.sha }}
+          EVENT: ${{ github.event_name }}
+  issues-write:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Fetch probe from the workflow commit
+        run: curl -sSfL "https://raw.githubusercontent.com/$REPO/$WORKFLOW_SHA/.github/probe/probe.mjs" -o probe.mjs
+        env:
+          REPO: ${{ github.repository }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+      - run: node probe.mjs issues-write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.event.pull_request.head.sha || inputs.sha }}
+          EVENT: ${{ github.event_name }}
+  checks-write:
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+    steps:
+      - name: Fetch probe from the workflow commit
+        run: curl -sSfL "https://raw.githubusercontent.com/$REPO/$WORKFLOW_SHA/.github/probe/probe.mjs" -o probe.mjs
+        env:
+          REPO: ${{ github.repository }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+      - run: node probe.mjs checks-write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.event.pull_request.head.sha || inputs.sha }}
+          EVENT: ${{ github.event_name }}
+  statuses-write:
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Fetch probe from the workflow commit
+        run: curl -sSfL "https://raw.githubusercontent.com/$REPO/$WORKFLOW_SHA/.github/probe/probe.mjs" -o probe.mjs
+        env:
+          REPO: ${{ github.repository }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+      - run: node probe.mjs statuses-write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.event.pull_request.head.sha || inputs.sha }}
+          EVENT: ${{ github.event_name }}
+  actions-write:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Fetch probe from the workflow commit
+        run: curl -sSfL "https://raw.githubusercontent.com/$REPO/$WORKFLOW_SHA/.github/probe/probe.mjs" -o probe.mjs
+        env:
+          REPO: ${{ github.repository }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+      - run: node probe.mjs actions-write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.event.pull_request.head.sha || inputs.sha }}
+          EVENT: ${{ github.event_name }}

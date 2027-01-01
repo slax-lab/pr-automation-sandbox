@@ -1,0 +1,16 @@
+name: Probe events
+run-name: "probe events ${{ github.event.action }} by ${{ github.event.sender.login }}"
+on:
+  pull_request_target:
+    types: [labeled, unlabeled, edited]
+permissions: {}
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PROBE_EVENT action=$ACTION sender=$SENDER label=$LABEL changes=$CHANGES"
+        env:
+          ACTION: ${{ github.event.action }}
+          SENDER: ${{ github.event.sender.login }}
+          LABEL: ${{ github.event.label.name }}
+          CHANGES: ${{ toJSON(github.event.changes) }}

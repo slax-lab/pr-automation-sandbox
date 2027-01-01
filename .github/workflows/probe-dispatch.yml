@@ -1,0 +1,28 @@
+name: Probe dispatch
+run-name: "probe dispatch pr=${{ inputs.pr }} source=${{ inputs.source }} group=${{ inputs.group }}"
+on:
+  workflow_dispatch:
+    inputs:
+      pr: { required: true }
+      source: { required: true }
+      group: { required: true }
+      sleep: { required: false, default: '0' }
+permissions: {}
+concurrency:
+  group: probe-${{ inputs.group }}-${{ inputs.pr }}
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "PROBE_DISPATCH ref=$REF sha=$SHA event=$EVENT actor=$ACTOR triggering=$TRIGGERING source=$SOURCE"
+          sleep "$SLEEP"
+        env:
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING: ${{ github.triggering_actor }}
+          SOURCE: ${{ inputs.source }}
+          SLEEP: ${{ inputs.sleep }}
